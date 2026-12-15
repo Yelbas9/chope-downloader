@@ -1,0 +1,74 @@
+# Projet Xcode de Chope pour iPhone et iPad : `xcodegen` le crée (Chope.xcodeproj, non versionné).
+# Avant : ./scripts/fetch-deps.sh (Python pour iOS, yt-dlp).
+name: Chope
+options:
+  bundleIdPrefix: dev.chope
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: fr
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Ton équipe Apple Developer (Team ID à 10 caractères, visible sur developer.apple.com).
+    DEVELOPMENT_TEAM: YOUR_TEAM_ID
+targets:
+  Chope:
+    type: application
+    platform: iOS
+    sources:
+      - path: Chope
+      # Code Python de l'app et paquets (yt-dlp…) : copiés tels quels dans l'app.
+      - path: app
+        type: folder
+        buildPhase: resources
+      - path: vendor/app_packages
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - framework: vendor/Python.xcframework
+        embed: true
+        codeSign: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.chope.app
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_OBJC_BRIDGING_HEADER: Chope/Chope-Bridging-Header.h
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Le script de Python écrit dans le paquet de l'app.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    postBuildScripts:
+      - name: Installer Python dans l'app
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          source "$PROJECT_DIR/vendor/Python.xcframework/build/utils.sh"
+          install_python vendor/Python.xcframework app_packages
+    info:
+      path: Chope/Info.plist
+      properties:
+        CFBundleDisplayName: Chope
+        CFBundleDevelopmentRegion: fr
+        UILaunchScreen:
+          UIColorName: ""
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # Dossier Documents visible dans l'app Fichiers (Sur mon iPhone › Chope).
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        NSPhotoLibraryAddUsageDescription: Chope enregistre dans Photos les vidéos que tu lui demandes d'y mettre.
+        ITSAppUsesNonExemptEncryption: false
+        # chope://video?url=… et chope://audio?url=… (Raccourcis, menu Partager).
+        CFBundleURLTypes:
+          - CFBundleURLName: dev.chope.app
+            CFBundleURLSchemes: [chope]

@@ -1,0 +1,5 @@
+vendor/
+Chope.xcodeproj/
+build/
+Chope/Info.plist
+__pycache__/
